@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- After `npm run build`: dotnet build -c Release windows. One file comes out, bin/TankArch.scr. .NET Framework 4.8 and WebView2 are part of Windows 11. -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework><OutputType>WinExe</OutputType><UseWindowsForms>true</UseWindowsForms><LangVersion>latest</LangVersion><Nullable>disable</Nullable>
+    <Version>0.2.0</Version><Product>TankArch</Product><Company>MadeinTaly</Company><Copyright>© 2026 MadeinTaly, AGPL-3.0</Copyright><IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <DebugType>none</DebugType><ApplicationManifest>app.manifest</ApplicationManifest><EnableWindowsTargeting>true</EnableWindowsTargeting>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2903.40" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <EmbeddedResource Include="obj/pack.zip" LogicalName="pack.zip" />
+    <Reference Include="System.IO.Compression" /><Reference Include="System.IO.Compression.FileSystem" />
+  </ItemGroup>
+  <Target Name="Bundle" BeforeTargets="BeforeBuild">
+    <PropertyGroup><Bundled>$(MSBuildProjectDirectory)/obj/pack</Bundled><View>$(NuGetPackageRoot)microsoft.web.webview2/1.0.2903.40</View></PropertyGroup>
+    <RemoveDir Directories="$(Bundled)" />
+    <ItemGroup><Page0 Include="../dist/**/*" /><Lib Include="$(View)/lib/net462/Microsoft.Web.WebView2.Core.dll;$(View)/lib/net462/Microsoft.Web.WebView2.WinForms.dll" /><Native Include="$(View)/runtimes/win-*/native/WebView2Loader.dll" /></ItemGroup>
+    <Error Condition="!Exists('../dist/index.html')" Text="Run npm run build first" />
+    <Copy SourceFiles="@(Page0)" DestinationFiles="@(Page0->'$(Bundled)/www/%(RecursiveDir)%(Filename)%(Extension)')" />
+    <Copy SourceFiles="@(Lib)" DestinationFolder="$(Bundled)" />
+    <Copy SourceFiles="$(View)/runtimes/win-x64/native/WebView2Loader.dll" DestinationFolder="$(Bundled)/x64" />
+    <Copy SourceFiles="$(View)/runtimes/win-x86/native/WebView2Loader.dll" DestinationFolder="$(Bundled)/x86" />
+    <Copy SourceFiles="$(View)/runtimes/win-arm64/native/WebView2Loader.dll" DestinationFolder="$(Bundled)/arm64" />
+    <Copy SourceFiles="$(View)/LICENSE.txt" DestinationFiles="$(Bundled)/WebView2-LICENSE.txt" />
+    <ZipDirectory SourceDirectory="$(Bundled)" DestinationFile="$(MSBuildProjectDirectory)/obj/pack.zip" Overwrite="true" />
+  </Target>
+  <Target Name="Scr" AfterTargets="Build"><Copy SourceFiles="$(TargetPath)" DestinationFiles="$(MSBuildProjectDirectory)/bin/TankArch.scr" /></Target>
+</Project>

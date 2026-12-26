@@ -3,6 +3,7 @@ package io.github.madeintaly.tankarch;
 import android.content.Context;
 import android.graphics.Color;
 import android.net.Uri;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
@@ -26,6 +27,7 @@ final class Page {
         web.setBackgroundColor(Color.rgb(10, 18, 48));
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
+        web.setWebChromeClient(new WebChromeClient()); // without it the page cannot ask for a confirmation
         web.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 Uri url = request.getUrl();

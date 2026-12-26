@@ -5,6 +5,7 @@ import android.content.Context;
 import android.hardware.display.DisplayManager;
 import android.hardware.display.VirtualDisplay;
 import android.service.wallpaper.WallpaperService;
+import android.view.MotionEvent;
 import android.view.SurfaceHolder;
 import android.view.WindowManager;
 import android.webkit.WebView;
@@ -17,6 +18,20 @@ public final class TankWallpaper extends WallpaperService {
         private VirtualDisplay display;
         private Presentation window;
         private WebView web;
+        private float downX, downY;
+
+        @Override public void onCreate(SurfaceHolder holder) { super.onCreate(holder); setTouchEventsEnabled(true); }
+        // A tap is for the fish; a swipe belongs to the home screen.
+        @Override public void onTouchEvent(MotionEvent e) {
+            if (e.getActionMasked() == MotionEvent.ACTION_DOWN) { downX = e.getX(); downY = e.getY(); }
+            float dp = getResources().getDisplayMetrics().density;
+            if (web != null && e.getActionMasked() == MotionEvent.ACTION_UP && e.getEventTime() - e.getDownTime() < 350 && Math.hypot(e.getX() - downX, e.getY() - downY) < 12 * dp)
+                web.evaluateJavascript("window.tankTouch&&window.tankTouch(" + e.getX() / dp + "," + e.getY() / dp + ")", null);
+        }
+        // Home screens with a single page, or that do not say, leave the eye free to wander.
+        @Override public void onOffsetsChanged(float x, float y, float stepX, float stepY, int pixelsX, int pixelsY) {
+            if (web != null) web.evaluateJavascript("window.tankLook&&window.tankLook(" + (stepX > 0 && stepX < 1 ? String.valueOf(x) : "null") + ")", null);
+        }
 
         @Override public void onSurfaceChanged(SurfaceHolder holder, int format, int width, int height) {
             close();
