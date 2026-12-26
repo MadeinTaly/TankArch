@@ -9,7 +9,8 @@
 - full screen mode, as a screensaver
 - the tank is kept in your browser
 
-An animated wallpaper for Android is planned.
+**Android**: the [app](https://github.com/MadeinTaly/TankArch/releases) has the same editor and sets the tank as an **animated wallpaper**. Experimental. It asks for no permissions and stops drawing
+while the wallpaper is covered.
 
 The 3D scene and the editor are those of [Heliarch](https://github.com/MadeinTaly/Heliarch), the open source aquarium light controller, which can show
 the same tank under the real light of your lamp. To build it: `npm install && npm run build`, the result is in `dist`.
