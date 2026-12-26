@@ -2,7 +2,7 @@
   <!-- After `npm run build`: dotnet build -c Release windows. One file comes out, bin/TankArch.scr. .NET Framework 4.8 and WebView2 are part of Windows 11. -->
   <PropertyGroup>
     <TargetFramework>net48</TargetFramework><OutputType>WinExe</OutputType><UseWindowsForms>true</UseWindowsForms><LangVersion>latest</LangVersion><Nullable>disable</Nullable>
-    <Version>0.2.0</Version><Product>TankArch</Product><Company>MadeinTaly</Company><Copyright>© 2026 MadeinTaly, AGPL-3.0</Copyright><IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Version>0.2.1</Version><Product>TankArch</Product><Company>MadeinTaly</Company><Copyright>© 2026 MadeinTaly, AGPL-3.0</Copyright><IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <DebugType>none</DebugType><ApplicationManifest>app.manifest</ApplicationManifest><EnableWindowsTargeting>true</EnableWindowsTargeting>
   </PropertyGroup>
   <ItemGroup>

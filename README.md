@@ -7,7 +7,7 @@
 - 25 kinds of fish, corals, rocks, wood and plants. Touch a thing to add it, drag it to place it: everything is saved as you go
 - as many tanks as you like, each with its picture; reef, Amazon, planted and goldfish to start from, or a surprise; terrariums are ready made for now
 - a link carries a tank to someone else
-- full screen, seen from in the water or from in front of the tank. Touch a fish and it darts away, touch the water and food falls
+- full screen, seen from in the water or from in front of the tank. Touch a fish and it darts away, touch the surface and food falls, pinch to come closer
 - light that follows the hour, and a different tank every day if you want
 
 **Android**: the [app](https://github.com/MadeinTaly/TankArch/releases) has the same editor and sets the tank as an **animated wallpaper** that answers to touch. Experimental. It asks for no permissions and stops drawing

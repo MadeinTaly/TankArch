@@ -20,7 +20,7 @@ export async function editor(scenes) {
   const say = (text) => { said.textContent = text; clearTimeout(say.wait); say.wait = setTimeout(() => { said.textContent = ''; }, 4000); };
   const keep = () => { if (!save(all)) say(t('Not saved: the memory of the browser is full.')); };
   const tank = () => current(all).tank, paint = () => view?.setHabitat(tank()).then(photo, () => say(t('This device cannot draw the 3D view.')));
-  const photo = () => { clearTimeout(photo.wait); photo.wait = setTimeout(() => { if (!view || calm) return; const small = el('canvas', { width: 192, height: 108 }), w = canvas.width - Math.round((cover() / canvas.clientWidth) * canvas.width), h = Math.min(canvas.height, (w * 9) / 16); view.render(performance.now() / 1000); small.getContext('2d').drawImage(canvas, 0, (canvas.height - h) * 0.6, w, h, 0, 0, 192, 108); current(all).pic = small.toDataURL('image/jpeg', 0.7); keep(); if (tab === 'Tanks' && !panel.contains(document.activeElement)) draw(); }, 1500); };
+  const photo = () => { clearTimeout(photo.wait); photo.wait = setTimeout(() => { if (!view || calm || view.zoomed) return; const small = el('canvas', { width: 192, height: 108 }), w = canvas.width - Math.round((cover() / canvas.clientWidth) * canvas.width), h = Math.min(canvas.height, (w * 9) / 16); view.render(performance.now() / 1000); small.getContext('2d').drawImage(canvas, 0, (canvas.height - h) * 0.6, w, h, 0, 0, 192, 108); current(all).pic = small.toDataURL('image/jpeg', 0.7); keep(); if (tab === 'Tanks' && !panel.contains(document.activeElement)) draw(); }, 1500); };
   const cover = () => (calm || innerWidth < 760 ? 0 : root.querySelector('.sheet').offsetWidth), fit = () => view?.resize(cover());
 
   function change(edit, { again = true } = {}) {
@@ -73,7 +73,7 @@ export async function editor(scenes) {
     },
     Water: () => { const x = tank(); return [options([['clear', 'Clear'], ['green', 'Green'], ['tea', 'Amber water']], x.water ?? 'clear', (k) => change((y) => { y.water = k; })), colour('Background', x.back ?? '#0a2a50', (v) => change((y) => { y.back = v; })), colour('Sand', x.ground?.color ?? '#d8c8a0', (v) => change((y) => { y.ground = { ...y.ground, color: v }; })),
       field('Tank width', el('input', { type: 'range', min: 40, max: 240, step: 10, value: x.width_cm ?? 100, onchange: (e) => change((y) => { y.width_cm = Number(e.target.value); }) }))]; },
-    Show: () => [chips(...(window.Android ? [button('Set as wallpaper', () => window.Android.wallpaper(), { className: 'hot' })] : []), ...(windows ? [button('Set as screensaver', () => windows.postMessage('screensaver'), { className: 'hot' })] : []), button('Full screen', rest, window.Android || windows ? {} : { className: 'hot' })), el('p', { textContent: t('Touch a fish and it darts away. Touch the water and food falls.') }),
+    Show: () => [chips(...(window.Android ? [button('Set as wallpaper', () => window.Android.wallpaper(), { className: 'hot' })] : []), ...(windows ? [button('Set as screensaver', () => windows.postMessage('screensaver'), { className: 'hot' })] : []), button('Full screen', rest, window.Android || windows ? {} : { className: 'hot' })), el('p', { textContent: t('Touch a fish and it darts away. Touch the surface and food falls. Two fingers, or the wheel, bring you closer.') }),
       title('View'), options([['inside', 'In the water'], ['room', 'In front of the tank']], all.view, (k) => { all.view = k; keep(); draw(); }),
       title('Light'), options([['clock', 'Follows the hour'], ['day', 'Day'], ['sunset', 'Sunset'], ['blue', 'Reef blue'], ['moon', 'Moonlight']].filter(([k]) => k in LIGHTS), all.light, (k) => { all.light = k; keep(); draw(); }),
       el('label', { className: 'field' }, el('span', { textContent: t('A different tank every day') }), el('input', { type: 'checkbox', checked: all.turn, onchange: (e) => { all.turn = e.target.checked; keep(); } }))]
@@ -101,7 +101,8 @@ export async function editor(scenes) {
   // Pressed on a thing: it follows the finger. Anywhere else the tank turns, and a short tap is for the fish.
   let hold = null;
   root.addEventListener('pointerdown', (e) => {
-    if (e.target !== canvas || !e.isPrimary) return; if (calm) peek();
+    if (e.target !== canvas) return; if (!e.isPrimary) { finish(); return; } // a second finger is a pinch: what was held stays where it is
+    if (calm) peek();
     const i = calm || typeof tank() === 'string' ? -1 : view?.pick(e.clientX, e.clientY) ?? -1; hold = { i, x: e.clientX, y: e.clientY, at: tank().decor?.[i]?.at, to: null, far: false };
     if (i >= 0) { view.turning(false); canvas.setPointerCapture(e.pointerId); }
   }, true);
@@ -109,9 +110,10 @@ export async function editor(scenes) {
     if (calm && e.pointerType === 'mouse') peek(); if (!hold || !e.isPrimary) return; const dx = e.clientX - hold.x, dy = e.clientY - hold.y; if (!hold.far && Math.hypot(dx, dy) < 6) return;
     if (!hold.far && hold.i >= 0) choose(hold.i); hold.far = true; if (hold.i >= 0) hold.to = view.move(hold.i, hold.at, dx, dy);
   });
+  function finish() { const was = hold; hold = null; view?.turning(true); if (was?.to) change((x) => { x.decor[was.i].at = was.to; }, { again: false }); return was; }
   const drop = (e) => {
-    if (!hold || !e.isPrimary) return; const { i, to, far } = hold; hold = null; view?.turning(true);
-    if (to) change((x) => { x.decor[i].at = to; }, { again: false }); else if (!far && e.type === 'pointerup') { if (i >= 0) choose(i === chosen ? -1 : i); else { choose(-1); view?.touch(e.clientX, e.clientY); } }
+    if (!hold || !e.isPrimary) return; const { i, to, far } = finish();
+    if (!to) { if (!far && e.type === 'pointerup') { if (i >= 0) choose(i === chosen ? -1 : i); else { choose(-1); view?.touch(e.clientX, e.clientY); } } }
   };
   root.addEventListener('pointerup', drop); root.addEventListener('pointercancel', drop);
 
